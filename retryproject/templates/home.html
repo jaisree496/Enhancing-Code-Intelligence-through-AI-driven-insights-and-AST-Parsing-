@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CODE INTELLIGENCE</title>
+    <!-- Prism.js CSS for syntax highlighting -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" rel="stylesheet" />
+    <style>
+        :root {
+            --bg-color: #ffffff;
+            --text-color: #333333;
+            --card-bg: #f8f9fa;
+            --primary-color: #007bff;
+            --success-color: #28a745;
+            --error-color: #dc3545;
+            --border-color: #dee2e6;
+        }
+        [data-theme="dark"] {
+            --bg-color: #1a1a1a;
+            --text-color: #ffffff;
+            --card-bg: #2d2d2d;
+            --primary-color: #4dabf7;
+            --success-color: #4caf50;
+            --error-color: #f44336;
+            --border-color: #444444;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: var(--bg-color);
+        }
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        h1 {
+            color: var(--primary-color);
+            margin: 0;
+        }
+        .dark-mode-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        form {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        select, textarea {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            font-family: inherit;
+            box-sizing: border-box;
+        }
+        textarea {
+            height: 200px;
+            resize: vertical;
+            font-size: 14px;
+        }
+        button {
+            background: var(--primary-color);
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-right: 10px;
+        }
+        button:hover {
+            opacity: 0.9;
+        }
+        .examples {
+            margin-bottom: 15px;
+        }
+        .card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            border-left: 5px solid var(--primary-color);
+        }
+        .execution { border-left-color: var(--success-color); }
+        .error { border-left-color: var(--error-color); }
+        .analysis { border-left-color: var(--primary-color); }
+        .copy-btn {
+            background: var(--success-color);
+            margin-top: 10px;
+        }
+        ul { margin: 10px 0; padding-left: 20px; }
+        li { margin-bottom: 5px; }
+        .complexity { background: #e3f2fd; padding: 10px; border-radius: 5px; margin: 10px 0; }
+        [data-theme="dark"] .complexity { background: #37474f; }
+        pre { background: #f4f4f4; padding: 10px; border-radius: 5px; overflow-x: auto; }
+        [data-theme="dark"] pre { background: #2d2d2d; }
+        @media (max-width: 768px) {
+            body { padding: 10px; }
+            .dark-mode-toggle { top: 10px; right: 10px; }
+        }
+    </style>
+</head>
+<body>
+    <button class="dark-mode-toggle" onclick="toggleDarkMode()">🌙</button>
+    
+    <div class="container">
+        <header>
+            <h1>User Code Intelligence</h1>
+            <p>Execute code, analyze DSA patterns, complexity (AST-based), and get AI suggestions!</p>
+        </header>
+
+        <form method="post" action="/analyze">
+            <label for="language">Language:</label>
+            <select name="language" id="language" required>
+                <option value="python">Python</option>
+                <option value="java">Java</option>
+                <option value="javascript">JavaScript</option>
+            </select>
+
+            <label for="examples">Load Example:</label>
+            <select class="examples" id="examples" onchange="loadExample()">
+                <option value="">-- Select Example --</option>
+                <optgroup label="Python">
+                    <option value="simple_loop">Simple Loop (O(n))</option>
+                    <option value="factorial_recursion">Factorial Recursion (O(n))</option>
+                </optgroup>
+                <optgroup label="Java">
+                    <option value="bubble_sort">Bubble Sort (O(n^2))</option>
+                    <option value="binary_search">Binary Search (O(log n))</option>
+                </optgroup>
+                <optgroup label="JavaScript">
+                    <option value="array_sum">Array Sum (O(n))</option>
+                </optgroup>
+            </select>
+
+            <label for="code">Code:</label>
+            <textarea name="code" id="code" placeholder="Paste your DSA code here..." required></textarea>
+
+            <button type="submit">Analyze & Execute</button>
+            <button type="reset">Clear</button>
+        </form>
+
+        <!-- Results Section -->
+        {% if code %}
+        <div class="card execution">
+            <h3>Execution Output:</h3>
+            {% if output %}
+                <pre><code class="language-{{ language }}">{{ output }}</code></pre>
+            {% else %}
+                <p>No output (code ran successfully or no prints).</p>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        {% if error %}
+        <div class="card error">
+            <h3>Error:</h3>
+            <pre><code class="language-{{ language }}">{{ error }}</code></pre>
+        </div>
+        {% endif %}
+
+        <!-- Fixed Analysis Section -->
+        {% if analysis %}
+        <div class="card analysis">
+            <h3>DSA Analysis Summary:</h3>
+            <p>{{ analysis.summary }}</p>
+            
+            <h4>Detected Patterns:</h4>
+            <ul>
+                {% set has_patterns = false %}
+                {% for key, value in analysis.patterns.items() %}  <!-- Fixed: analysis.patterns (not detected_patterns) -->
+                    {% if value %}
+                        <li>{{ key.replace('_', ' ').title() }}: Detected ✅</li>
+                        {% set has_patterns = true %}
+                    {% endif %}
+                {% endfor %}
+                {% if not has_patterns %}
+                    <li>No specific DSA patterns detected.</li>
+                {% endif %}
+            </ul>
+            
+            <div class="complexity">
+                <h4>Complexity Analysis (AST-Based):</h4>
+                <p><strong>Time:</strong> {{ analysis.complexity.time }} | <strong>Space:</strong> {{ analysis.complexity.space }}</p>
+                <p><strong>Explanation:</strong> {{ analysis.complexity.explanation }}</p>
+            </div>
+            
+            <h4>AI Suggestions:</h4>
+            <ul>
+                {% for suggestion in analysis.suggestions %}
+                    <li>{{ suggestion }}</li>
+                {% endfor %}
+                {% if not analysis.suggestions %}
+                    <li>No suggestions (check HF token).</li>
+                {% endif %}
+            </ul>
+            <button class="copy-btn" onclick="copyResults()">Copy Results to Clipboard</button>
+        </div>
+        {% endif %}
+
+        <!-- Code Input Display (for reference) -->
+        {% if code %}
+        <div class="card">
+            <h3>Input Code (Highlighted):</h3>
+            <pre><code class="language-{{ language }}">{{ code }}</code></pre>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Prism.js for Syntax Highlighting -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-java.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
+
+    <script>
+        // Dark Mode Toggle
+        function toggleDarkMode() {
+            const body = document.body;
+            const currentTheme = body.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            body.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            document.querySelector('.dark-mode-toggle').textContent = newTheme === 'dark' ? '☀️' : '🌙';
+        }
+        // Load saved theme
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        document.body.setAttribute('data-theme', savedTheme);
+        document.querySelector('.dark-mode-toggle').textContent = savedTheme === 'dark' ? '☀️' : '🌙';
+
+        // Load Example Code
+        function loadExample() {
+            const select = document.getElementById('examples');
+            const codeArea = document.getElementById('code');
+            const langSelect = document.getElementById('language');
+            const examples = {
+                'simple_loop': { code: 'for i in range(5):\n    print(f"Loop {i}")', lang: 'python' },
+                'factorial_recursion': { code: 'def factorial(n):\n    if n <= 1:\n        return 1\n    return n * factorial(n-1)\nprint(factorial(5))  # 120', lang: 'python' },
+                'bubble_sort': { code: 'public class BubbleSort {\n    public static void main(String[] args) {\n        int[] arr = {64, 34, 25, 12, 22, 11, 90};\n        System.out.println("Original array:");\n        for (int i : arr) System.out.print(i + " ");\n        System.out.println();\n        \n        for (int i = 0; i < arr.length - 1; i++) {\n            for (int j = 0; j < arr.length - i - 1; j++) {\n                if (arr[j] > arr[j + 1]) {\n                    int temp = arr[j];\n                    arr[j] = arr[j + 1];\n                    arr[j + 1] = temp;\n                }\n            }\n        }\n        \n        System.out.println("Sorted array:");\n        for (int i : arr) System.out.print(i + " ");\n    }\n}', lang: 'java' },
+                'binary_search': { code: 'public class BinarySearch {\n    public static void main(String[] args) {\n        int[] arr = {2, 3, 4, 10, 40};\n        int target = 10;\n        int result = binarySearch(arr, target);\n        System.out.println(result == -1 ? "Not found" : "Found at " + result);\n    }\n    \n    public static int binarySearch(int[] arr, int target) {\n        int left = 0, right = arr.length - 1;\n        while (left <= right) {\n            int mid = left + (right - left) / 2;\n            if (arr[mid] == target) return mid;\n            if (arr[mid] < target) left = mid + 1;\n            else right = mid - 1;\n        }\n        return -1;\n    }\n}', lang: 'java' },
+                'array_sum': { code: 'let arr = [1, 2, 3, 4, 5];\nlet sum = 0;\nfor (let i = 0; i < arr.length; i++) {\n    sum += arr[i];\n}\nconsole.log("Sum: " + sum);  // 15', lang: 'javascript' }
+            };
+            const selected = examples[select.value];
+            if (selected) {
+                codeArea.value = selected.code;
+                langSelect.value = selected.lang;
+                Prism.highlightElement(codeArea);  // Highlight if needed
+            }
+        }
+
+        // Copy Results to Clipboard
+        function copyResults() {
+            const results = document.querySelector('.analysis').innerText;
+            navigator.clipboard.writeText(results).then(() => {
+                alert('Results copied to clipboard!');
+            }).catch(() => {
+                alert('Copy failed – select and copy manually.');
+            });
+        }
+
+        // Auto-highlight code on load/submit
+        document.addEventListener('DOMContentLoaded', () => {
+            Prism.highlightAll();
+        });
+    </script>
+</body>
+</html>
