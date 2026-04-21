@@ -1,6 +1,6 @@
 # Enhancing Code Intelligence through AI-driven Insights and AST Parsing
 
-## 📌 Project Overview
+##  Project Overview
 This project focuses on improving code intelligence by combining **AI-driven insights** with **Abstract Syntax Tree (AST) parsing**.  
 It helps in understanding source code structure, extracting meaningful information, and generating insights useful for developers.
 
@@ -8,7 +8,7 @@ The goal is to make code analysis smarter by using AST-based parsing techniques 
 
 ---
 
-## 🎯 Objectives
+##  Objectives
 - Parse source code using AST (Abstract Syntax Tree)
 - Extract code structure such as functions, classes, variables, and imports
 - Provide AI-driven insights for better code understanding
@@ -17,7 +17,7 @@ The goal is to make code analysis smarter by using AST-based parsing techniques 
 
 ---
 
-## 🛠️ Technologies Used
+##  Technologies Used
 - Python
 - AST Module (Python built-in)
 - Machine Learning / AI Concepts (for insights generation)
@@ -25,7 +25,7 @@ The goal is to make code analysis smarter by using AST-based parsing techniques 
 
 ---
 
-## ⚙️ Features
+##  Features
 - Code structure extraction (functions, classes, imports)
 - Code readability and complexity analysis
 - Intelligent insights generation
@@ -33,4 +33,4 @@ The goal is to make code analysis smarter by using AST-based parsing techniques 
 
 ---
 
-## 📂 Project Structure
+
